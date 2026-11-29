@@ -18,6 +18,7 @@ window.barChart = function(el, data, key, label, max){
   el.innerHTML = data.map(d=>`<div class="col"><span class="v">${d[key]}</span><div class="b" style="height:${Math.max(2,Math.round(d[key]/max*100))}%"></div><span>${esc(d[label])}</span></div>`).join('');
 };
 document.addEventListener('click', e=>{
+  const pn=e.target.closest('[data-pn]'),hd=document.querySelector('.pub-nav');if(hd){if(pn){hd.classList.toggle('open');return}if(e.target.closest('#pn a.l,#pn a.cta')||!e.target.closest('.pub-nav'))hd.classList.remove('open')}
   const b=e.target.closest('[data-burger]'); if(b){document.querySelector('.side').classList.toggle('open');return}
   if(!e.target.closest('.side')){const sd=document.querySelector('.side');if(sd)sd.classList.remove('open')}
 });

@@ -120,3 +120,16 @@ html,body{overflow-x:hidden}img,svg,video{max-width:100%;height:auto}
 /* mobile text wrap */
 @media (max-width:760px){.card,.card p,.card .muted,.card small,.main p,.main li{overflow-wrap:anywhere;word-break:break-word}}
 @media (max-width:760px){.row{flex-wrap:wrap}.row>div{min-width:0;max-width:100%}.small,.muted{overflow-wrap:anywhere}}
+
+/* landing nav: logo bar + burger on phones */
+.pn-burger{display:none}
+@media (max-width:760px){
+ .pub-nav{flex-wrap:wrap;gap:.5rem;padding:.6rem 4%}
+ .pub-nav .brand{order:1;margin-inline-end:auto;font-size:1rem}
+ .pub-nav nav{display:contents}
+ .pub-nav nav a.l,.pub-nav nav a.cta{display:none}
+ .pub-nav nav a.btn:not(.cta){order:2}
+ .pn-burger{display:inline-flex;order:3;align-items:center;justify-content:center;min-width:2.4rem;font-size:1.1rem}
+ .pub-nav.open nav a.l,.pub-nav.open nav a.cta{display:block;order:9;flex:1 1 100%;text-align:start;padding:.75rem .5rem;font-size:.95rem;border-top:1px solid var(--border)}
+ .pub-nav.open nav a.cta{text-align:center;border-radius:12px;margin-top:.2rem}
+}

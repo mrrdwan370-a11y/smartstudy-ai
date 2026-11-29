@@ -1,10 +1,10 @@
 {% extends "web/base.html" %}{% load ui %}{% block title %}{% t 'Learn Smarter. Understand Deeper. Achieve More.' %}{% endblock %}
 {% block body %}
 <header class="pub-nav"><a class="brand" href="/"><span class="logo">S</span> Smart Study AI</a>
-<nav><a class="l" href="#how">{% t 'How it works' %}</a><a class="l" href="#features">{% t 'Features' %}</a><a class="l" href="#pricing">{% t 'Pricing' %}</a><a class="l" href="#faq">{% t 'FAQ' %}</a><a class="l" href="#contact">{% t 'Contact' %}</a>
+<nav id="pn"><a class="l" href="#how">{% t 'How it works' %}</a><a class="l" href="#features">{% t 'Features' %}</a><a class="l" href="#pricing">{% t 'Pricing' %}</a><a class="l" href="#faq">{% t 'FAQ' %}</a><a class="l" href="#contact">{% t 'Contact' %}</a>
 <a class="btn sm" href="/lang/{% if lang == 'ar' %}en{% else %}ar{% endif %}/">{% if lang == 'ar' %}English{% else %}العربية{% endif %}</a>
 <a class="btn sm" href="/theme/{% if theme == 'dark' %}light{% else %}dark{% endif %}/" aria-label="{% t 'Toggle dark mode' %}">{% if theme == 'dark' %}☀️{% else %}🌙{% endif %}</a>
-{% if request.user.is_authenticated %}<a class="btn sm primary" href="/app/">{% t 'Open app' %}</a>{% else %}<a class="btn sm" href="/login/">{% t 'Log in' %}</a><a class="btn sm primary" href="/register/">{% t 'Get started' %}</a>{% endif %}</nav></header>
+{% if request.user.is_authenticated %}<a class="btn sm primary cta" href="/app/">{% t 'Open app' %}</a>{% else %}<a class="btn sm cta" href="/login/">{% t 'Log in' %}</a><a class="btn sm primary cta" href="/register/">{% t 'Get started' %}</a>{% endif %}</nav><button type="button" class="btn sm pn-burger" data-pn aria-label="Menu" aria-controls="pn">☰</button></header>
 <section class="hero"><div class="orb a"></div><div class="orb b"></div><div class="inner"><div>
 <span class="tag">✨ {% t 'An AI tutor that actually knows you' %}</span>
 <h1>{% t 'Learn Smarter. Understand Deeper. Achieve More.' %}</h1>
