@@ -298,10 +298,10 @@ def attempt_detail(request, pk):
 
 
 # ---- Planner -------------------------------------------------------------------
-def plan_json(p):
+def plan_json(p, lang="en"):
     return {"id": p.id, "title": p.title, "start": p.start_date.isoformat(), "end": p.end_date.isoformat(), "daily_minutes": p.daily_minutes, "active": p.active,
             "exam_date": p.exam_date.isoformat() if p.exam_date else None,
-            "tasks": [{"id": t.id, "title": dyn(t.title, request.lang) if t.auto else t.title, "kind": t.kind, "due": t.due_date.isoformat(), "minutes": t.minutes, "done": t.done, "auto": t.auto, "reason": dyn(t.reason, request.lang)}
+            "tasks": [{"id": t.id, "title": dyn(t.title, lang) if t.auto else t.title, "kind": t.kind, "due": t.due_date.isoformat(), "minutes": t.minutes, "done": t.done, "auto": t.auto, "reason": dyn(t.reason, lang)}
                       for t in p.tasks.all()]}
 
 
@@ -320,8 +320,8 @@ def plans(request):
         except (ValueError, TypeError):
             return err("Invalid plan settings")
         u.plans.exclude(pk=p.pk).update(active=False)
-        return Response(plan_json(p))
-    return Response([plan_json(p) for p in u.plans.all()[:5]])
+        return Response(plan_json(p, request.lang))
+    return Response([plan_json(p, request.lang) for p in u.plans.all()[:5]])
 
 
 @api_view(["POST"])
@@ -330,7 +330,7 @@ def plan_adjust(request, pk):
     u = student_only(request)
     p = get_object_or_404(StudyPlan, pk=pk, student=u)
     engine.adjust_plan(u, p)
-    return Response(plan_json(p))
+    return Response(plan_json(p, request.lang))
 
 
 @api_view(["POST"])

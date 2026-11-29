@@ -128,3 +128,12 @@ def test_dyn_localises_generated_strings():
     assert dyn("Mastery 30%: weak area (exam in 3d)", "ar").startswith("الإتقان ٣٠٪")
     assert "Mon" not in ddate(datetime.date(2026, 11, 30), "%a %b %d", "ar")
     assert not any(c.isascii() and c.isalpha() for c in dyn("Mastery is 30% (below 50%); 2 repeated mistakes", "ar"))
+
+
+@pytest.mark.django_db
+def test_plans_api_arabic(client_as):
+    c = client_as("student")
+    c.post("/api/v1/plans/", data=json.dumps({"daily_minutes": 45, "days": 3}), content_type="application/json")
+    c.cookies["lang"] = "ar"
+    r = c.get("/api/v1/plans/")
+    assert r.status_code == 200
