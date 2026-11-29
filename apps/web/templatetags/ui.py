@@ -1,6 +1,7 @@
 from django import template
 
 from apps.web.ar import AR
+from apps.web.dyn import dyn as _dyn
 
 register = template.Library()
 
@@ -21,3 +22,8 @@ def pct(v):
         return round(float(v))
     except (TypeError, ValueError):
         return 0
+
+
+@register.filter
+def dyn(text, lang):
+    return _dyn(text, lang)

@@ -20,7 +20,7 @@
 </div>
 <div class="grid g2" style="margin-top:1rem">
  <div class="card"><h2>💡 {% t 'Recommended for you' %}</h2>
-  {% for r in recs %}<div class="task"><div style="flex:1"><b>{{ r.title }}</b><div class="small muted">{{ r.reason }}</div></div><a class="btn sm primary" href="{{ r.url }}">{% t 'Go' %}</a></div>{% empty %}<p class="muted">{% t 'Complete a quiz to unlock recommendations.' %}</p>{% endfor %}</div>
+  {% for r in recs %}<div class="task"><div style="flex:1"><b>{{ r.title|dyn:lang }}</b><div class="small muted">{{ r.reason|dyn:lang }}</div></div><a class="btn sm primary" href="{{ r.url }}">{% t 'Go' %}</a></div>{% empty %}<p class="muted">{% t 'Complete a quiz to unlock recommendations.' %}</p>{% endfor %}</div>
  <div class="card"><h2>📋 {% t 'Upcoming tasks' %} <a class="small" href="/app/planner/">{% t 'Open planner' %}</a></h2>
   {% for t in d.upcoming %}<div class="task"><span class="pill">{{ t.due }}</span><span style="flex:1">{{ t.title }}</span><span class="small muted">{{ t.minutes }}m</span></div>{% empty %}<p class="muted">{% t 'No tasks yet.' %} <a href="/app/planner/">{% t 'Generate a study plan' %}</a></p>{% endfor %}</div>
 </div>

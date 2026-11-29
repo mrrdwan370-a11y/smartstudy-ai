@@ -117,3 +117,14 @@ def test_login_throttle(client, db):
         client.post("/login/", {"email": "nobody@x.test", "password": "bad"})
     r = client.post("/login/", {"email": "nobody@x.test", "password": "bad"})
     assert b"Too many" in r.content
+
+
+@pytest.mark.django_db
+def test_dyn_localises_generated_strings():
+    from apps.web.dyn import dyn, ddate
+    import datetime
+    assert dyn("Review 12 due flashcards", "ar") == "راجع ١٢ بطاقة مستحقة"
+    assert dyn("Review 12 due flashcards", "en") == "Review 12 due flashcards"
+    assert dyn("Mastery 30%: weak area (exam in 3d)", "ar").startswith("الإتقان ٣٠٪")
+    assert "Mon" not in ddate(datetime.date(2026, 11, 30), "%a %b %d", "ar")
+    assert not any(c.isascii() and c.isalpha() for c in dyn("Mastery is 30% (below 50%); 2 repeated mistakes", "ar"))

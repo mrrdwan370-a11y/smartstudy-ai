@@ -1,5 +1,6 @@
 import json
 import secrets
+from apps.web.dyn import ddate
 from datetime import timedelta
 from urllib.parse import urlencode
 
@@ -418,7 +419,7 @@ def analytics(request):
     for a in Answer.objects.filter(attempt__student=u, is_correct=False).exclude(misconception="").select_related("question__topic"):
         k = (a.question.topic.name(request.lang), a.misconception)
         mis[k] = mis.get(k, 0) + 1
-    trend = [{"label": a.finished_at.strftime("%b %d"), "score": round((a.score or 0) * 100)} for a in reversed(att[:12])]
+    trend = [{"label": ddate(a.finished_at, "%b %d", request.lang), "score": round((a.score or 0) * 100)} for a in reversed(att[:12])]
     return render(request, "web/student/analytics.html", {"attempts": att, "adv": adv, "d": d, "mastery": mastery_rows(u, request.lang), "trend_json": json.dumps(trend),
                                                           "mis": sorted(([k[0], k[1], n] for k, n in mis.items()), key=lambda x: -x[2])[:8],
                                                           "avg_time": round(sum(a.total_seconds for a in att) / len(att)) if att else 0})

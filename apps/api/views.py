@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import time
+from apps.web.dyn import dyn, ddate
 from datetime import timedelta
 
 import requests as http
@@ -93,7 +94,7 @@ def mastery(request):
 def recommendations(request):
     u = student_only(request)
     recs = engine.build_recommendations(u) if request.method == "POST" else u.recommendations.filter(dismissed=False)[:6]
-    return Response([{"id": r.id, "kind": r.kind, "title": r.title, "reason": r.reason, "url": r.url} for r in recs])
+    return Response([{"id": r.id, "kind": r.kind, "title": dyn(r.title, request.lang), "reason": dyn(r.reason, request.lang), "url": r.url} for r in recs])
 
 
 def dashboard_data(student, lang="en"):
@@ -105,7 +106,7 @@ def dashboard_data(student, lang="en"):
     for d in range(6, -1, -1):
         day = timezone.localdate() - timedelta(days=d)
         acts = student.activities.filter(created_at__date=day)
-        week.append({"day": day.strftime("%a"), "minutes": round((acts.aggregate(s=Sum("seconds"))["s"] or 0) / 60),
+        week.append({"day": ddate(day, "%a", lang), "minutes": round((acts.aggregate(s=Sum("seconds"))["s"] or 0) / 60),
                      "score": round(100 * (acts.filter(score__isnull=False).aggregate(a=Avg("score"))["a"] or 0))})
     quiz = QuizAttempt.objects.filter(student=student, finished_at__isnull=False)
     today = timezone.localdate()
@@ -120,13 +121,13 @@ def dashboard_data(student, lang="en"):
         "study_hours": round((student.activities.aggregate(s=Sum("seconds"))["s"] or 0) / 3600, 1),
         "lessons_completed": LessonProgress.objects.filter(student=student).count(), "lessons_total": Lesson.objects.count(),
         "quiz_count": quiz.count(), "quiz_avg": round(100 * (quiz.aggregate(a=Avg("score"))["a"] or 0)),
-        "recent_quizzes": [{"title": a.assessment.title, "score": round((a.score or 0) * 100), "date": a.finished_at.strftime("%b %d")} for a in quiz.select_related("assessment").order_by("-finished_at")[:5]],
+        "recent_quizzes": [{"title": a.assessment.title, "score": round((a.score or 0) * 100), "date": ddate(a.finished_at, "%b %d", lang)} for a in quiz.select_related("assessment").order_by("-finished_at")[:5]],
         "weak": [{"id": m.topic_id, "topic": m.topic.name(lang), "score": round(m.score * 100)} for m in weak[:5]],
         "strong": [{"id": m.topic_id, "topic": m.topic.name(lang), "score": round(m.score * 100)} for m in strong[:5]],
         "forgotten": [{"id": m.topic_id, "topic": m.topic.name(lang), "retention": round(m.retention * 100)} for m in forgotten[:5]],
         "week": week, "goal_minutes": goal, "minutes_today": mins_today,
         "tasks_today": {"done": todays.filter(done=True).count(), "total": todays.count()},
-        "upcoming": [{"id": t.id, "title": t.title, "due": t.due_date.isoformat(), "minutes": t.minutes, "kind": t.kind} for t in tasks],
+        "upcoming": [{"id": t.id, "title": dyn(t.title, lang), "due": t.due_date.isoformat(), "minutes": t.minutes, "kind": t.kind} for t in tasks],
         "cards": fc,
     }
 
@@ -284,7 +285,7 @@ def attempt_payload(att, lang, late=False):
     times = [a.seconds for a in ans if a.seconds]
     return {"attempt_id": att.id, "score": round((att.score or 0) * 100), "title": att.assessment.title, "late": late, "seconds": att.total_seconds,
             "avg_seconds": round(sum(times) / len(times), 1) if times else 0, "items": items, "by_topic": list(by_topic.values()), "misconceptions": mis,
-            "mastery": mastery_rows(att.student, lang)[:6], "next": [{"title": r.title, "reason": r.reason, "url": r.url} for r in att.student.recommendations.filter(dismissed=False)[:3]]}
+            "mastery": mastery_rows(att.student, lang)[:6], "next": [{"title": dyn(r.title, lang), "reason": dyn(r.reason, lang), "url": r.url} for r in att.student.recommendations.filter(dismissed=False)[:3]]}
 
 
 @api_view(["GET"])
@@ -300,7 +301,7 @@ def attempt_detail(request, pk):
 def plan_json(p):
     return {"id": p.id, "title": p.title, "start": p.start_date.isoformat(), "end": p.end_date.isoformat(), "daily_minutes": p.daily_minutes, "active": p.active,
             "exam_date": p.exam_date.isoformat() if p.exam_date else None,
-            "tasks": [{"id": t.id, "title": t.title, "kind": t.kind, "due": t.due_date.isoformat(), "minutes": t.minutes, "done": t.done, "auto": t.auto, "reason": t.reason}
+            "tasks": [{"id": t.id, "title": dyn(t.title, request.lang) if t.auto else t.title, "kind": t.kind, "due": t.due_date.isoformat(), "minutes": t.minutes, "done": t.done, "auto": t.auto, "reason": dyn(t.reason, request.lang)}
                       for t in p.tasks.all()]}
 
 
@@ -379,7 +380,7 @@ def flashcards(request):
         return Response({"id": c.id})
     due = u.flashcards.filter(due_at__lte=timezone.now()).order_by("due_at")[:30]
     return Response({"stats": engine.memory_retention_stats(u), "due": [{"id": c.id, "front": c.front, "back": c.back, "reps": c.repetitions, "interval": c.interval_days} for c in due],
-                     "revisions": [{"topic": r.topic.name(request.lang), "reason": r.reason} for r in u.revisions.filter(done=False).select_related("topic")[:8]]})
+                     "revisions": [{"topic": r.topic.name(request.lang), "reason": dyn(r.reason, request.lang)} for r in u.revisions.filter(done=False).select_related("topic")[:8]]})
 
 
 @api_view(["POST"])
