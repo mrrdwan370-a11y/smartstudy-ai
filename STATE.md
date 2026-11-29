@@ -12,3 +12,11 @@ Workspace: ~/smartstudy (venv ~/venv). Parent: main agent. Target: PythonAnywher
 
 ## Run 2
 - Tests green (62). AR dict done. Docker/docs/README done. NEXT: commit, GitHub repo+push (config-h browser), PA deploy, LLM verify, screenshots, zip, vault logins, final report.
+
+## Run 2 end (7:32 PM)
+- GitHub repo pushed: https://github.com/mrrdwan370-a11y/smartstudy-ai (PAT scope public_repo, file /tmp/ghtok in tools+workspace boxes; may vanish)
+- LIVE: https://smartstudyai.pythonanywhere.com (new PA account smartstudyai, vault "PythonAnywhere login (smartstudyai)"; email alias mrrdwan370+smartstudy@gmail.com). Python 3.12 venv ~/venv-ss, code ~/smartstudy-ai, WSGI copied from deploy/wsgi_pa.py, static map /static/ -> staticfiles.
+- OpenRouter key "smartstudy-ai" created, in PA ~/smartstudy-ai/.env.pa. Live tutor verified (nvidia/nemotron-3-ultra-550b-a55b:free answered).
+- Vault logins "Smart Study AI demo (student|teacher|parent|institution|admin)".
+- Cloud browser lease L-65icbzdqk55qfbhaq3e2ze26nd7y3zpo (config-c) may still be open; student logged in on tab 2.
+- TODO: 1440x900 screenshots (viewport was 1280x720 via set-viewport width/height; try execute-js/other), teacher/parent/admin shots, AR screenshot check, code zip, final report, report pythonanywhere/github site outcomes done.
