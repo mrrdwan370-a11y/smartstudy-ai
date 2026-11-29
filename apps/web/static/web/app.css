@@ -79,3 +79,40 @@ footer.pub{padding:2rem 5%;border-top:1px solid var(--border);color:var(--muted)
 .msg .md{white-space:normal}.md p{margin:.3rem 0}.md h4{margin:.7rem 0 .3rem;font-size:1.02rem}.md ul,.md ol{margin:.3rem 0;padding-inline-start:1.3rem}.md blockquote{margin:.5rem 0;padding:.3rem .8rem;border-inline-start:3px solid var(--blue);background:var(--surface);border-radius:6px}
 .md hr{border:0;border-top:1px solid var(--border);margin:.6rem 0}.md code,.md .mth{font-family:ui-monospace,Menlo,Consolas,monospace;font-style:normal;background:var(--surface);padding:0 .3rem;border-radius:4px}
 .md table.mdt{border-collapse:collapse;margin:.5rem 0;font-size:.9rem}.md .mdt th,.md .mdt td{border:1px solid var(--border);padding:.3rem .6rem;text-align:start;vertical-align:top}.md .mdt th{background:var(--surface)}
+
+/* ---- mobile polish (<=760px): no sideways scroll, compact header, stacked cards, scrollable tables ---- */
+html,body{overflow-x:hidden}img,svg,video{max-width:100%;height:auto}
+.side{overflow-y:auto}
+@media(max-width:900px){.side.open{box-shadow:0 0 0 100vmax rgba(5,10,30,.55)}}
+@media(max-width:760px){
+ body{font-size:15px}
+ h1{font-size:1.45rem}h2{font-size:1.1rem}
+ .top{gap:.4rem;padding:.55rem .7rem}
+ .top>.muted{display:none}
+ .top .row{gap:.35rem;flex-wrap:nowrap;margin-inline-start:auto}
+ .top .pill,.top .avatar{display:none}
+ .top .btn.sm{padding:.4rem .6rem;font-size:.8rem}
+ .burger{font-size:1.1rem;padding:.35rem .65rem}
+ .content{padding:.8rem .75rem 2.5rem}
+ .g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}
+ .kpi .v{font-size:1.5rem}.kpi{padding:.8rem}
+ .card{padding:1rem;border-radius:14px}
+ table{font-size:.85rem}th,td{padding:.45rem .5rem}
+ .card:has(table){overflow-x:auto}
+ .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.tablewrap table{min-width:520px}
+ .chatbox{height:calc(100vh - 210px);min-height:380px}
+ .composer{padding:.5rem}
+ .task{flex-wrap:wrap;gap:.4rem}
+ .row{gap:.5rem}
+ .btn{min-height:40px}
+ input,select,textarea{font-size:16px}
+ /* public landing */
+ .pub-nav{flex-wrap:wrap;gap:.5rem .6rem;padding:.6rem 4%}
+ .pub-nav nav{display:contents}
+ .pub-nav nav a.l{order:5;flex:1 1 auto;text-align:center;font-size:.82rem;padding:.2rem .1rem}
+ .pub-nav .brand{font-size:1rem}
+ .pub-nav .btn.sm{padding:.35rem .6rem;font-size:.78rem}
+ .pub-nav nav .btn{order:2}.pub-nav .brand{order:1;margin-inline-end:auto}
+ .hero{padding:2.2rem 5% 2.5rem}.hero h1{font-size:2.1rem;line-height:1.15}
+ footer.pub{flex-direction:column}
+}
