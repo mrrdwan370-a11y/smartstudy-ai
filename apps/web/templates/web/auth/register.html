@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}{% load ui %}{% block title %}{% t 'Create account' %}{% endblock %}
+{% block body %}<div class="auth" style="max-width:520px"><a class="brand" href="/" style="color:var(--text);padding:0 0 1rem"><span class="logo">S</span> Smart Study AI</a>
+<div class="card"><h1>{% t 'Create your account' %}</h1>
+{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+<form method="post">{% csrf_token %}
+<label for="role">{% t 'I am a' %}</label><select id="role" name="role" onchange="roleChange()"><option value="student">{% t 'Student' %}</option><option value="teacher" {% if form.role == 'teacher' %}selected{% endif %}>{% t 'Teacher' %}</option><option value="parent" {% if form.role == 'parent' %}selected{% endif %}>{% t 'Parent' %}</option><option value="institution" {% if form.role == 'institution' %}selected{% endif %}>{% t 'School / institution' %}</option></select>
+<label for="fn">{% t 'Full name' %}</label><input id="fn" name="full_name" value="{{ form.full_name }}" required>
+<label for="em">{% t 'Email' %}</label><input id="em" type="email" name="email" value="{{ form.email }}" required autocomplete="username">
+<label for="pw">{% t 'Password (8+ characters)' %}</label><input id="pw" type="password" name="password" minlength="8" required autocomplete="new-password">
+<div id="stu"><label for="bd">{% t 'Date of birth' %}</label><input id="bd" type="date" name="birth_date" value="{{ form.birth_date }}">
+<label for="gr">{% t 'Grade / level (optional)' %}</label><input id="gr" name="grade" value="{{ form.grade }}">
+<label for="pe">{% t 'Parent or guardian email (required if under 13)' %}</label><input id="pe" type="email" name="parent_email" value="{{ form.parent_email }}"></div>
+<div id="org" style="display:none"><label for="on">{% t 'Institution name' %}</label><input id="on" name="org_name"></div>
+<label style="display:flex;gap:.5rem;align-items:flex-start;font-weight:500;color:var(--text)"><input type="checkbox" name="accept" style="width:auto;margin-top:.25rem"> <span>{% t 'I accept the terms and the' %} <a href="/privacy/" target="_blank">{% t 'privacy policy' %}</a></span></label>
+<p style="margin-top:1rem"><button class="btn primary" style="width:100%;justify-content:center" type="submit">{% t 'Create account' %}</button></p></form>
+<p class="small center">{% t 'Already have an account?' %} <a href="/login/">{% t 'Log in' %}</a></p></div></div>
+<script>function roleChange(){var r=document.getElementById('role').value;document.getElementById('stu').style.display=r==='student'?'block':'none';document.getElementById('org').style.display=r==='institution'?'block':'none'}roleChange();</script>{% endblock %}

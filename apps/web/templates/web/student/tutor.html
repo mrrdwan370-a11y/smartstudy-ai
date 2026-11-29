@@ -1,0 +1,39 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'AI Tutor' %}{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between"><h1>🤖 {% t 'AI Tutor' %}</h1><span class="pill {% if llm_on %}ok{% else %}warn{% endif %}">{% if llm_on %}{% t 'AI model connected' %}{% else %}{% t 'Offline mode: no AI model configured' %}{% endif %}</span></div>
+<div class="grid" style="grid-template-columns:260px 1fr;gap:1rem" id="tgrid">
+<div class="card" style="align-self:start"><button class="btn primary" style="width:100%;justify-content:center" id="new">＋ {% t 'New chat' %}</button><div id="convs" style="margin-top:.8rem"></div>
+<label>{% t 'Explanation mode' %}</label><div class="chips" id="modes">{% for m in modes %}<span class="chip" data-m="{{ m }}">{% if m == 'beginner' %}{% t 'Beginner' %}{% elif m == 'intermediate' %}{% t 'Intermediate' %}{% elif m == 'advanced' %}{% t 'Advanced' %}{% elif m == 'step' %}{% t 'Step-by-step' %}{% elif m == 'examples' %}{% t 'Practical examples' %}{% else %}{% t 'Exam preparation' %}{% endif %}</span>{% endfor %}</div>
+<label>{% t 'Answer language' %}</label><select id="lg"><option value="en">English</option><option value="ar">العربية</option></select>
+<p class="small muted" id="rem" style="margin-top:.8rem">{% t 'AI messages today' %}: {{ ai.1 }}/{{ ai.2 }}</p></div>
+<div class="card chatbox" style="padding:0"><div class="msgs" id="msgs"><p class="muted center" id="empty">{% t 'Ask anything about your lessons or uploaded notes. I will explain step by step, give hints first, and cite your sources.' %}</p></div>
+<div style="padding:0 .8rem"><div class="chips"><span class="chip" data-q="hint">💡 {% t 'Hint only' %}</span><span class="chip" data-q="answer">✅ {% t 'Show full answer' %}</span><span class="chip" data-q="followups">❓ {% t 'Quiz me on this' %}</span></div></div>
+<form class="composer" id="f"><textarea id="t" rows="1" placeholder="{% t 'Type your question...' %}" aria-label="{% t 'Your question' %}"></textarea><button class="btn primary" type="submit" id="send">{% t 'Send' %}</button></form></div></div>
+<style>@media(max-width:800px){#tgrid{grid-template-columns:1fr!important}}</style>
+{% endblock %}
+{% block scripts %}<script>
+let cur=null,mode='intermediate',intent='explain';const $=id=>document.getElementById(id);
+$('lg').value='{{ lang }}';
+function setMode(m){mode=m;document.querySelectorAll('#modes .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===m))}setMode('intermediate');
+document.querySelectorAll('#modes .chip').forEach(c=>c.onclick=async()=>{setMode(c.dataset.m);if(cur)await api('tutor/conversations/'+cur+'/',{method:'PATCH',body:{mode:mode}})});
+$('lg').onchange=async()=>{if(cur)await api('tutor/conversations/'+cur+'/',{method:'PATCH',body:{language:$('lg').value}})};
+function add(role,content,sources,engine){$('empty')&&$('empty').remove();const d=document.createElement('div');d.className='msg '+role;
+ let h=esc(content);if(role==='assistant'){h=h.replace(/\[(\d)\]/g,'<b>[$1]</b>');}
+ d.innerHTML=h;if(sources&&sources.length){d.innerHTML+='<div>'+sources.map(s=>'<span class="src">['+s.n+'] '+esc(s.label)+'</span>').join('')+'</div>'}
+ if(engine){d.innerHTML+='<div class="meta">'+(engine==='offline'?'⚠ '+T('Offline engine (no AI model)'):'🤖 '+esc(engine))+'</div>'}
+ $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d}
+async function loadList(){const l=await api('tutor/conversations/');$('convs').innerHTML=l.map(c=>`<div class="task"><a href="#" data-id="${c.id}" style="flex:1">${esc(c.title)}</a><a href="#" data-del="${c.id}" class="small muted" aria-label="delete">✕</a></div>`).join('')||'<p class="small muted">'+T('No chats yet')+'</p>';
+ $('convs').querySelectorAll('[data-id]').forEach(a=>a.onclick=e=>{e.preventDefault();open(+a.dataset.id)});
+ $('convs').querySelectorAll('[data-del]').forEach(a=>a.onclick=async e=>{e.preventDefault();await api('tutor/conversations/'+a.dataset.del+'/',{method:'DELETE'});if(cur==+a.dataset.del){cur=null;$('msgs').innerHTML=''}loadList()})}
+async function open(id){cur=id;const c=await api('tutor/conversations/'+id+'/');setMode(c.mode);$('lg').value=c.language;$('msgs').innerHTML='';c.messages.forEach(m=>add(m.role,m.content,m.sources,m.engine))}
+async function ensure(){if(!cur){const c=await api('tutor/conversations/',{method:'POST',body:{mode:mode,language:$('lg').value}});cur=c.id}}
+$('new').onclick=()=>{cur=null;$('msgs').innerHTML='<p class="muted center" id="empty">'+T('New chat started. Ask your question.')+'</p>'};
+document.querySelectorAll('[data-q]').forEach(c=>c.onclick=()=>{intent=c.dataset.q;const defaults={hint:T('Give me a hint for the last problem.'),answer:T('Show me the full worked answer.'),followups:T('Ask me 3 follow-up questions to test my understanding.')};if(!$('t').value)$('t').value=defaults[intent];$('f').requestSubmit()});
+$('f').onsubmit=async e=>{e.preventDefault();const text=$('t').value.trim();if(!text)return;$('t').value='';$('send').disabled=true;
+ try{await ensure();add('user',text);const w=document.createElement('div');w.className='msg assistant typing';w.innerHTML='<span></span><span></span><span></span>';$('msgs').appendChild(w);$('msgs').scrollTop=1e9;
+  const r=await api('tutor/conversations/'+cur+'/messages/',{body:{text:text,intent:intent}});w.remove();add('assistant',r.assistant.content,r.assistant.sources,r.assistant.engine);$('rem').textContent=T('AI messages left today')+': '+r.remaining;loadList()}
+ catch(err){document.querySelector('.typing')&&document.querySelector('.typing').remove();add('assistant','⚠ '+err.message+(err.status===402?' → /app/billing/':''))}
+ intent='explain';$('send').disabled=false};
+$('t').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('f').requestSubmit()}});
+loadList();
+</script>{% endblock %}

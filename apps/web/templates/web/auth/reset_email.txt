@@ -1,0 +1,3 @@
+Reset your Smart Study AI password: {{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}
+
+If you did not ask for this, ignore this email.

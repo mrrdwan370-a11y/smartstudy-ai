@@ -1,0 +1,11 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Profile & privacy' %}{% endblock %}
+{% block content %}<h1>⚙️ {% t 'Profile & privacy' %}</h1><div class="grid g2"><form class="card" method="post">{% csrf_token %}<h2>{% t 'Profile' %}</h2>
+<label>{% t 'Full name' %}</label><input name="full_name" value="{{ request.user.full_name }}"><label>{% t 'Email' %}</label><input value="{{ request.user.email }}" disabled>
+<label>{% t 'Language' %}</label><select name="language"><option value="en" {% if lang == 'en' %}selected{% endif %}>English</option><option value="ar" {% if lang == 'ar' %}selected{% endif %}>العربية</option></select>
+<label>{% t 'Theme' %}</label><select name="theme"><option value="light" {% if theme == 'light' %}selected{% endif %}>{% t 'Light' %}</option><option value="dark" {% if theme == 'dark' %}selected{% endif %}>{% t 'Dark' %}</option></select>
+{% if sp %}<label>{% t 'Grade / level' %}</label><input name="grade_level" value="{{ sp.grade_level }}"><label>{% t 'Goals' %}</label><textarea name="goals" rows="2">{{ sp.goals }}</textarea><label>{% t 'Daily goal (minutes)' %}</label><input type="number" name="daily_goal_minutes" min="10" max="480" value="{{ sp.daily_goal_minutes }}">
+<label style="display:flex;gap:.5rem;align-items:center;color:var(--text)"><input type="checkbox" name="share_with_parents" style="width:auto" {% if sp.share_with_parents %}checked{% endif %}> {% t 'Let linked parents see my progress' %}</label>{% endif %}
+<p style="margin-top:1rem"><button class="btn primary" type="submit">{% t 'Save' %}</button></p></form>
+<div class="card"><h2>🔒 {% t 'Privacy' %}</h2>{% if sp %}<p>{% t 'Share this code with a parent or guardian so they can link to your account:' %}</p><p><b style="font-size:1.6rem;letter-spacing:.15em">{{ sp.link_code }}</b></p>{% endif %}
+<p class="muted">{% t 'Only you, linked parents (if sharing is on), your teachers and administrators can see your learning data.' %} <a href="/privacy/">{% t 'Privacy policy' %}</a></p>
+<p class="small muted">{% t 'Account status' %}: {% if request.user.email_verified %}✓ {% t 'email verified' %}{% else %}{% t 'email not verified' %}{% endif %}{% if request.user.is_minor %} · {% t 'minor account' %}{% endif %}</p></div></div>{% endblock %}

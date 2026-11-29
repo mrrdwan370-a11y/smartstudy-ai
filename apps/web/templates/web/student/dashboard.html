@@ -1,0 +1,34 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Dashboard' %}{% endblock %}
+{% block content %}
+<h1>{% t 'Welcome back' %}, {{ request.user.full_name|truncatewords:1 }} 👋</h1>
+<p class="muted">{% t 'Every number below is calculated from your real activity.' %}</p>
+{% if needs_diag %}<div class="card" style="background:var(--grad);color:#fff;margin-bottom:1rem"><h2>🧭 {% t 'Start with the diagnostic' %}</h2><p>{% t 'A short assessment across all topics lets Smart Study AI build your knowledge profile.' %}</p><a class="btn" href="/app/diagnostic/">{% t 'Take the diagnostic' %}</a></div>{% endif %}
+<div class="grid g4">
+ <div class="card kpi"><div class="v grad">{{ d.overall_score|pct }}</div><div class="l">{% t 'Overall learning score' %} · {{ d.level|tt:lang }}</div></div>
+ <div class="card kpi"><div class="v">🔥 {{ d.streak }}</div><div class="l">{% t 'Day streak' %}</div></div>
+ <div class="card kpi"><div class="v">{{ d.study_hours }}h</div><div class="l">{% t 'Total study time' %}</div></div>
+ <div class="card kpi"><div class="v">{{ d.lessons_completed }}/{{ d.lessons_total }}</div><div class="l">{% t 'Lessons completed' %}</div></div>
+ <div class="card kpi"><div class="v">{{ d.quiz_avg }}%</div><div class="l">{% t 'Average quiz score' %} ({{ d.quiz_count }})</div></div>
+ <div class="card kpi"><div class="v">{{ d.consistency }}%</div><div class="l">{% t 'Consistency (14 days)' %}</div></div>
+ <div class="card kpi"><div class="v">{{ d.tasks_today.done }}/{{ d.tasks_today.total }}</div><div class="l">{% t 'Tasks done today' %}</div></div>
+ <div class="card kpi"><div class="v">{{ d.cards.due }}</div><div class="l">{% t 'Flashcards due' %}</div></div>
+</div>
+<div class="grid g2" style="margin-top:1rem">
+ <div class="card"><h2>🎯 {% t 'Daily learning goal' %}</h2>
+  <div class="row"><div class="ring" style="--p:{% widthratio d.minutes_today d.goal_minutes 100 %}"><b>{{ d.minutes_today }}m</b></div><div><p><b>{% t 'Goal' %}: {{ d.goal_minutes }} {% t 'minutes' %}</b></p><p class="muted small">{% t 'Change your goal in Profile.' %}</p></div></div></div>
+ <div class="card"><h2>📅 {% t 'Weekly progress' %}</h2><div class="chart" id="wk"></div><p class="small muted">{% t 'Minutes studied per day' %}</p></div>
+</div>
+<div class="grid g2" style="margin-top:1rem">
+ <div class="card"><h2>💡 {% t 'Recommended for you' %}</h2>
+  {% for r in recs %}<div class="task"><div style="flex:1"><b>{{ r.title }}</b><div class="small muted">{{ r.reason }}</div></div><a class="btn sm primary" href="{{ r.url }}">{% t 'Go' %}</a></div>{% empty %}<p class="muted">{% t 'Complete a quiz to unlock recommendations.' %}</p>{% endfor %}</div>
+ <div class="card"><h2>📋 {% t 'Upcoming tasks' %} <a class="small" href="/app/planner/">{% t 'Open planner' %}</a></h2>
+  {% for t in d.upcoming %}<div class="task"><span class="pill">{{ t.due }}</span><span style="flex:1">{{ t.title }}</span><span class="small muted">{{ t.minutes }}m</span></div>{% empty %}<p class="muted">{% t 'No tasks yet.' %} <a href="/app/planner/">{% t 'Generate a study plan' %}</a></p>{% endfor %}</div>
+</div>
+<div class="grid g3" style="margin-top:1rem">
+ <div class="card"><h2>⚠️ {% t 'Weak topics' %}</h2>{% for w in d.weak %}<div style="margin:.5rem 0"><div class="row" style="justify-content:space-between"><a href="/app/quiz/?topic={{ w.id }}">{{ w.topic }}</a><b>{{ w.score }}%</b></div><div class="bar bad"><i style="width:{{ w.score }}%"></i></div></div>{% empty %}<p class="muted">{% t 'No weak topics detected.' %}</p>{% endfor %}</div>
+ <div class="card"><h2>💪 {% t 'Strong topics' %}</h2>{% for w in d.strong %}<div style="margin:.5rem 0"><div class="row" style="justify-content:space-between"><span>{{ w.topic }}</span><b>{{ w.score }}%</b></div><div class="bar ok"><i style="width:{{ w.score }}%"></i></div></div>{% empty %}<p class="muted">{% t 'Keep practising to build strengths.' %}</p>{% endfor %}</div>
+ <div class="card"><h2>🧠 {% t 'Fading memory' %}</h2>{% for w in d.forgotten %}<div style="margin:.5rem 0"><div class="row" style="justify-content:space-between"><a href="/app/quiz/?topic={{ w.id }}">{{ w.topic }}</a><b>{{ w.retention }}%</b></div><div class="bar warn"><i style="width:{{ w.retention }}%"></i></div></div>{% empty %}<p class="muted">{% t 'Nothing at risk of being forgotten.' %}</p>{% endfor %}</div>
+</div>
+<div class="card" style="margin-top:1rem"><h2>📝 {% t 'Recent quizzes' %}</h2><div class="tablewrap"><table><tr><th>{% t 'Quiz' %}</th><th>{% t 'Date' %}</th><th>{% t 'Score' %}</th></tr>{% for q in d.recent_quizzes %}<tr><td>{{ q.title }}</td><td>{{ q.date }}</td><td><b>{{ q.score }}%</b></td></tr>{% empty %}<tr><td colspan="3" class="muted">{% t 'No quizzes yet.' %}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
+{% block scripts %}<script>const D={{ d_json|safe }};barChart(document.getElementById('wk'),D.week,'minutes','day');</script>{% endblock %}

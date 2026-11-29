@@ -57,8 +57,24 @@ def set_theme(request, mode):
     return r
 
 
+FEATURES = [
+    ("🤖", "AI personal tutor", "Step-by-step explanations in six modes, hints before answers, sources cited from your own notes."),
+    ("🧭", "Diagnostic assessment", "Questions by topic measure accuracy, speed and misconceptions to find real knowledge gaps."),
+    ("📊", "Adaptive learning engine", "A transparent mastery model per topic that drives difficulty, recommendations and revision."),
+    ("🗓️", "Personalised study planner", "Daily and weekly plans built from weak topics, priorities and exam dates. Edit anything."),
+    ("📝", "AI quiz generator", "Multiple choice, true/false, short answer and problem solving, timed exams and instant feedback."),
+    ("🗂️", "Smart learning library", "Upload PDFs and notes, search, highlight, summarise, make flashcards and ask questions."),
+    ("🔁", "Spaced revision", "SM-2 flashcards and forgetting-curve alerts bring back topics before you forget them."),
+    ("👩‍🏫", "Teacher dashboard", "Classes, assignments, generated exams, struggling-student alerts and feedback."),
+    ("👨‍👩‍👧", "Parent dashboard", "Progress, consistency and support areas with strict privacy controls."),
+    ("🏫", "Institution tools", "Multiple classrooms, teachers, reports and subscription management."),
+    ("🌍", "Arabic and English", "Full right-to-left support, dark mode and mobile-first design."),
+    ("🔒", "Privacy first", "Role-based access, parental consent for under 13s, audit logs and upload restrictions."),
+]
+
+
 def landing(request):
-    return render(request, "web/landing.html", {"plans": PLANS, "subjects": Subject.objects.all()})
+    return render(request, "web/landing.html", {"plans": PLANS, "features": FEATURES, "mock": []})
 
 
 def privacy(request):
@@ -334,7 +350,8 @@ def diagnostic(request):
 def quiz(request):
     sel_topic = Topic.objects.filter(pk=request.GET.get("topic") or None).first()
     sel_assign = request.GET.get("assignment")
-    return render(request, "web/student/runner.html", {"mode": "quiz", "subjects": Subject.objects.prefetch_related("topics"), "sel_topic": sel_topic, "assignment_id": sel_assign,
+    top_json = json.dumps({str(s.id): [{"id": t.id, "n": t.name(request.lang) if request.lang == "ar" else t.name_en} for t in s.topics.all()] for s in Subject.objects.prefetch_related("topics")})
+    return render(request, "web/student/runner.html", {"mode": "quiz", "top_json": top_json, "subjects": Subject.objects.prefetch_related("topics"), "sel_topic": sel_topic, "assignment_id": sel_assign,
                                                        "ai_on": bool(settings.AI_API_KEY) and settings.AI_PROVIDER != "offline", "quiz": can_start_quiz(request.user)})
 
 
@@ -424,6 +441,18 @@ def my_assignments(request):
         att = QuizAttempt.objects.filter(student=u, assignment=a, finished_at__isnull=False).order_by("-finished_at").first()
         rows.append({"a": a, "att": att})
     return render(request, "web/student/assignments.html", {"rows": rows, "join_msg": None})
+
+
+@role_required(*ST)
+@require_POST
+def join_class(request):
+    c = Classroom.objects.filter(join_code=request.POST.get("code", "").strip().upper()).first()
+    if c:
+        Enrollment.objects.get_or_create(classroom=c, student=request.user)
+        messages.success(request, _t(request, "Joined class."))
+    else:
+        messages.error(request, _t(request, "Class code not found."))
+    return redirect("/app/assignments/")
 
 
 # ---- teacher ---------------------------------------------------------------------

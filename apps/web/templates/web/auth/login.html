@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}{% load ui %}{% block title %}{% t 'Log in' %}{% endblock %}
+{% block body %}<div class="auth"><a class="brand" href="/" style="color:var(--text);padding:0 0 1rem"><span class="logo">S</span> Smart Study AI</a>
+<div class="card"><h1>{% t 'Welcome back' %}</h1><p class="muted">{% t 'Log in to continue learning.' %}</p>
+{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+<label for="email">{% t 'Email' %}</label><input id="email" name="email" type="email" required autocomplete="username">
+<label for="pw">{% t 'Password' %}</label><input id="pw" name="password" type="password" required autocomplete="current-password">
+<p style="margin-top:1.1rem"><button class="btn primary" style="width:100%;justify-content:center" type="submit">{% t 'Log in' %}</button></p></form>
+{% if google_enabled %}<a class="btn" style="width:100%;justify-content:center" href="/auth/google/">{% t 'Continue with Google' %}</a>{% else %}<button class="btn" style="width:100%;justify-content:center" disabled title="{% t 'Not configured on this deployment' %}">{% t 'Continue with Google' %} ({% t 'not configured' %})</button>{% endif %}
+<p class="small center" style="margin-top:1rem"><a href="/password-reset/">{% t 'Forgot password?' %}</a> · <a href="/register/">{% t 'Create an account' %}</a></p></div>
+{% if deployment_mode == 'demo-hosted' %}<p class="small muted center">{% t 'Demo accounts are listed in the project README. Sign-in is real; the data is sample data.' %}</p>{% endif %}</div>{% endblock %}

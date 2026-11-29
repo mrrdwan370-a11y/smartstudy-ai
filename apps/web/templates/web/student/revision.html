@@ -1,0 +1,18 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Revision' %}{% endblock %}
+{% block content %}<h1>🔁 {% t 'Smart revision' %}</h1>
+<div class="grid g4"><div class="card kpi"><div class="v grad" id="s-due">{{ stats.due }}</div><div class="l">{% t 'Due now' %}</div></div><div class="card kpi"><div class="v">{{ stats.total }}</div><div class="l">{% t 'Total cards' %}</div></div><div class="card kpi"><div class="v">{{ stats.learning }}</div><div class="l">{% t 'Learning' %}</div></div><div class="card kpi"><div class="v">{{ stats.mature }}</div><div class="l">{% t 'Mature (21+ day interval)' %}</div></div></div>
+{% if not smart %}<div class="notice">⭐ {% t 'Smart revision (forgotten-topic detection and personalised sessions) is part of Student Pro. Basic flashcard review below works on every plan.' %} <a href="/app/billing/">{% t 'See plans' %}</a></div>{% endif %}
+<div class="grid g2" style="margin-top:1rem"><div class="card"><h2>{% t 'Review session' %}</h2><div id="sess"></div></div>
+<div class="card"><h2>🧠 {% t 'Topics to revisit' %}</h2>{% if smart %}<div id="revs"></div>{% else %}<p class="muted">{% t 'Available on Student Pro.' %}</p>{% endif %}
+<h3 style="margin-top:1rem">{% t 'Add a flashcard' %}</h3><input id="cf" placeholder="{% t 'Front (question)' %}"><textarea id="cb" rows="2" placeholder="{% t 'Back (answer)' %}" style="margin-top:.4rem"></textarea><p><button class="btn" id="ca">{% t 'Add card' %}</button></p></div></div>{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id);let cards=[],k=0;
+async function load(){const r=await api('flashcards/');cards=r.due;k=0;$('s-due').textContent=r.stats.due;{% if smart %}$('revs').innerHTML=r.revisions.map(x=>`<div class="task"><span class="pill warn">⏰</span><span style="flex:1"><b>${esc(x.topic)}</b><br><span class="small muted">${esc(x.reason)}</span></span></div>`).join('')||'<p class="muted">'+T('Nothing to revisit right now.')+'</p>';{% endif %}show()}
+function show(){if(k>=cards.length){$('sess').innerHTML='<p class="center muted" style="padding:2rem">🎉 '+T('No cards due. Come back later.')+'</p>';return}
+ const c=cards[k];$('sess').innerHTML=`<div class="fc" id="fcard"><div class="in"><div class="f">${esc(c.front)}</div><div class="b">${esc(c.back)}</div></div></div><p class="small muted center">${T('Tap the card to flip')} · ${k+1}/${cards.length}</p>
+ <div class="row" id="rate" style="justify-content:center;display:none"><button class="btn danger" data-q="1">${T('Again')}</button><button class="btn" data-q="3">${T('Hard')}</button><button class="btn" data-q="4">${T('Good')}</button><button class="btn primary" data-q="5">${T('Easy')}</button></div>`;
+ $('fcard').onclick=()=>{$('fcard').classList.toggle('flip');$('rate').style.display='flex'};
+ $('rate').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{await api('flashcards/'+c.id+'/review/',{body:{quality:+b.dataset.q}});k++;show()})}
+$('ca').onclick=async()=>{if(!$('cf').value||!$('cb').value)return;await api('flashcards/',{body:{front:$('cf').value,back:$('cb').value}});$('cf').value=$('cb').value='';toast(T('Card added'));load()};
+load();
+</script>{% endblock %}

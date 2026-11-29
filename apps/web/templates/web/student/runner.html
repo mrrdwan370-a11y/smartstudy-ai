@@ -1,0 +1,65 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% if mode == 'diagnostic' %}{% t 'Diagnostic' %}{% else %}{% t 'Quizzes & exams' %}{% endif %}{% endblock %}
+{% block content %}
+<div id="setup">
+{% if mode == 'diagnostic' %}
+<h1>🧭 {% t 'Diagnostic assessment' %}</h1>
+<div class="card"><p>{% t 'Two questions from each topic, at mixed difficulty. We record accuracy, response time and the mistakes you make, then estimate mastery per topic. One test never decides your level: every later quiz refines it.' %}</p>
+{% if done %}<p class="pill ok">{% t 'You have already completed a diagnostic. Retaking it refines your profile.' %}</p>{% endif %}
+<p class="muted">{{ topics }} {% t 'topics' %} · ~{% widthratio topics 1 2 %} {% t 'questions' %}</p><button class="btn primary" id="go-diag">{% t 'Begin' %}</button></div>
+{% else %}
+<h1>📝 {% t 'Quizzes & exams' %}</h1>
+<div class="grid g2"><div class="card"><h2>{% t 'Build a quiz' %}</h2>
+<label for="sub">{% t 'Subject' %}</label><select id="sub" onchange="fillTopics()">{% for s in subjects %}<option value="{{ s.id }}">{{ s.name_en }}{% if lang == 'ar' %} / {{ s.name_ar }}{% endif %}</option>{% endfor %}</select>
+<label for="top">{% t 'Topic' %}</label><select id="top"></select>
+<div class="row"><div class="grow"><label for="kind">{% t 'Type' %}</label><select id="kind"><option value="quiz">{% t 'Practice quiz' %}</option><option value="exam">{% t 'Timed exam' %}</option></select></div><div class="grow"><label for="n">{% t 'Questions' %}</label><input id="n" type="number" min="1" max="15" value="5"></div></div>
+<label>{% t 'Question types' %}</label><div class="chips" id="kinds"><span class="chip on" data-k="mcq">{% t 'Multiple choice' %}</span><span class="chip on" data-k="tf">{% t 'True / false' %}</span><span class="chip on" data-k="short">{% t 'Short answer' %}</span><span class="chip" data-k="problem">{% t 'Problem solving' %}</span></div>
+<label for="src">{% t 'Question source' %}</label><select id="src"><option value="bank">{% t 'Curated question bank (adaptive difficulty)' %}</option><option value="ai" {% if not ai_on %}disabled{% endif %}>{% t 'AI-generated (validated)' %}{% if not ai_on %} - {% t 'needs an AI model' %}{% endif %}</option></select>
+<p class="small muted">{% t 'Quizzes today' %}: {{ quiz.1 }}/{{ quiz.2 }}</p>
+<button class="btn primary" id="go">{% t 'Start' %}</button></div>
+<div class="card"><h2>{% t 'How it adapts' %}</h2><p class="muted">{% t 'The bank picks questions near your current mastery: easier when you struggle, harder when you excel, and it brings back questions you missed before.' %}</p><p class="muted">{% t 'Exams have a countdown and auto-submit when time ends. After submitting you get instant feedback, explanations and the misconceptions we detected.' %}</p></div></div>
+{% endif %}
+</div>
+<div id="run" style="display:none"><div class="row" style="justify-content:space-between"><h2 id="qt"></h2><span class="timer" id="tm">00:00</span></div><div class="bar"><i id="prog" style="width:0"></i></div>
+<div class="card" style="margin-top:1rem"><div class="small muted" id="qmeta"></div><h2 id="qtext" style="margin:.6rem 0 1rem"></h2><div id="qopts"></div>
+<div class="row" style="margin-top:1rem;justify-content:space-between"><button class="btn" id="prev">← {% t 'Back' %}</button><button class="btn primary" id="next">{% t 'Next' %} →</button></div></div></div>
+<div id="result" style="display:none"></div>
+{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id);
+const MODE='{{ mode }}';let A=null,Q=[],i=0,ans={},t0=0,qstart=0,secs={},timer=null,limit=0;
+{% if mode == 'quiz' %}
+const TOP={{ top_json|safe }};
+function fillTopics(){$('top').innerHTML='<option value="">'+T('All topics in subject')+'</option>'+TOP[$('sub').value].map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('')}fillTopics();
+{% if sel_topic %}$('sub').value='{{ sel_topic.subject_id }}';fillTopics();$('top').value='{{ sel_topic.id }}';{% endif %}
+document.querySelectorAll('#kinds .chip').forEach(c=>c.onclick=()=>c.classList.toggle('on'));
+$('go').onclick=()=>start({kind:$('kind').value,subject_id:$('sub').value,topic_id:$('top').value||null,n:+$('n').value,source:$('src').value,kinds:[...document.querySelectorAll('#kinds .chip.on')].map(c=>c.dataset.k)});
+{% if assignment_id %}start({assignment_id:{{ assignment_id|escapejs }}, kind:'quiz'});{% endif %}
+{% else %}$('go-diag').onclick=()=>start({kind:'diagnostic'});{% endif %}
+async function start(body){try{$('setup')&&($('setup').style.opacity=.5);A=await api('assessments/start/',{body});}catch(e){$('setup')&&($('setup').style.opacity=1);toast(e.message);return}
+ Q=A.questions;i=0;ans={};secs={};$('setup').style.display='none';$('run').style.display='block';$('qt').textContent=A.title+(A.engine&&A.engine!=='teacher'?'  ·  '+A.engine:'');
+ (A.notes||[]).forEach(n=>toast(n));t0=Date.now();limit=(A.time_limit_min||0)*60;
+ timer=setInterval(tick,500);show()}
+function fmt(s){s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tick(){const el=(Date.now()-t0)/1000;$('tm').textContent=limit?fmt(limit-el):fmt(el);if(limit&&el>=limit){submit()}}
+function show(){const q=Q[i];qstart=Date.now();$('prog').style.width=(i/Q.length*100)+'%';$('qmeta').textContent=T('Question')+' '+(i+1)+'/'+Q.length+' · '+q.topic+' · '+['','★','★★','★★★'][q.difficulty];$('qtext').textContent=q.text;
+ const cur=ans[q.id];let h='';
+ if(q.kind==='mcq'||q.kind==='tf'){q.options.forEach((o,k)=>{h+=`<button class="opt ${cur==String(k)?'sel':''}" data-k="${k}">${esc(o==='True'?T('True'):o==='False'?T('False'):o)}</button>`});$('qopts').innerHTML=h;
+  $('qopts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[q.id]=b.dataset.k;show_sel()})}
+ else{$('qopts').innerHTML=`<input id="free" placeholder="${T('Type your answer')}" value="${esc(cur||'')}" aria-label="${T('Your answer')}">`;$('free').oninput=e=>ans[q.id]=e.target.value}
+ $('prev').disabled=i===0;$('next').textContent=i===Q.length-1?T('Submit'):T('Next')+' →'}
+function show_sel(){document.querySelectorAll('#qopts .opt').forEach(b=>b.classList.toggle('sel',ans[Q[i].id]===b.dataset.k))}
+function lap(){const q=Q[i];secs[q.id]=(secs[q.id]||0)+Math.round((Date.now()-qstart)/1000)}
+$('prev').onclick=()=>{lap();i--;show()};$('next').onclick=()=>{lap();if(i===Q.length-1)submit();else{i++;show()}};
+let done=false;async function submit(){if(done)return;done=true;clearInterval(timer);try{lap()}catch(e){}
+ const payload={};Q.forEach(q=>payload[q.id]={r:ans[q.id]===undefined?'':ans[q.id],s:secs[q.id]||0});
+ try{const r=await api('attempts/'+A.attempt_id+'/submit/',{body:{answers:payload,total_seconds:Math.round((Date.now()-t0)/1000)}});render(r)}catch(e){toast(e.message);done=false}}
+function render(r){$('run').style.display='none';const el=$('result');el.style.display='block';
+ el.innerHTML=`<div class="card"><div class="row"><div class="ring" style="--p:${r.score}"><b>${r.score}%</b></div><div class="grow"><h1>${esc(r.title)}</h1><p class="muted">${T('Average time per question')}: ${r.avg_seconds}s${r.late?' · '+T('submitted after the time limit'):''}</p>
+ ${r.misconceptions.length?'<p>⚠ '+T('Misconceptions detected')+': '+r.misconceptions.map(m=>'<span class="pill warn">'+esc(m)+'</span>').join(' ')+'</p>':''}</div></div></div>
+ <div class="grid g2" style="margin-top:1rem"><div class="card"><h2>${T('By topic')}</h2>${r.by_topic.map(t=>`<div style="margin:.5rem 0"><div class="row" style="justify-content:space-between"><span>${esc(t.topic)}</span><b>${t.right}/${t.total}</b></div><div class="bar ${t.right/t.total<.5?'bad':t.right/t.total<.8?'warn':'ok'}"><i style="width:${t.right/t.total*100}%"></i></div></div>`).join('')}</div>
+ <div class="card"><h2>${T('Updated mastery')}</h2>${r.mastery.map(m=>`<div style="margin:.4rem 0"><div class="row" style="justify-content:space-between"><span>${esc(m.topic)}</span><b>${m.score}%</b></div><div class="bar"><i style="width:${m.score}%"></i></div></div>`).join('')}
+ <h3 style="margin-top:1rem">${T('Recommended next')}</h3>${r.next.map(n=>`<div class="task"><span style="flex:1"><b>${esc(n.title)}</b><br><span class="small muted">${esc(n.reason)}</span></span><a class="btn sm" href="${n.url}">${T('Go')}</a></div>`).join('')||'<p class="muted">-</p>'}</div></div>
+ <div class="card" style="margin-top:1rem"><h2>${T('Review your answers')}</h2>${r.items.map((q,k)=>`<div class="task" style="align-items:flex-start;flex-direction:column"><div><span class="pill ${q.is_correct?'ok':'bad'}">${q.is_correct?T('Correct'):T('Incorrect')}</span> <b>${k+1}. ${esc(q.question)}</b></div>
+ <div class="small">${T('Your answer')}: ${esc(q.your||'-')} ${q.is_correct?'':' · '+T('Correct answer')+': <b>'+esc(q.correct)+'</b>'}</div>${q.explanation?'<div class="small muted">💡 '+esc(q.explanation)+'</div>':''}</div>`).join('')}</div>
+ <p style="margin-top:1rem"><a class="btn primary" href="/app/">${T('Dashboard')}</a> <a class="btn" href="/app/quiz/">${T('Another quiz')}</a> <a class="btn" href="/app/tutor/">${T('Ask the AI tutor')}</a></p>`}
+</script>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "web/base.html" %}{% load ui %}{% block body %}<div class="auth"><div class="card">
+{% if done %}<h1>{% t 'Thank you' %}</h1><p>{% t 'Consent recorded. The student can now use the AI tutor.' %}</p>
+{% else %}<h1>{% t 'Parental consent' %}</h1><p>{{ child.full_name }} {% t 'registered for Smart Study AI and is under 13.' %}</p>
+<p class="small muted">{% t 'We store learning activity, quiz answers and uploaded study material to personalise learning. Data is only visible to the student, linked parents and their teachers. You can ask for deletion any time.' %}</p>
+<form method="post">{% csrf_token %}<button class="btn primary" type="submit">{% t 'I am the parent or guardian and I consent' %}</button></form>{% endif %}</div></div>{% endblock %}

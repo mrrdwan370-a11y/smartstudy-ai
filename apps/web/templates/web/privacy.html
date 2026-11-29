@@ -1,0 +1,8 @@
+{% extends "web/base.html" %}{% load ui %}{% block body %}<div class="auth" style="max-width:760px"><a class="brand" href="/" style="color:var(--text)"><span class="logo">S</span> Smart Study AI</a><div class="card">
+<h1>{% t 'Privacy and data protection' %}</h1>
+<p>{% t 'Smart Study AI stores the minimum needed to personalise learning: account details, quiz answers, study activity, documents you upload and AI tutor conversations.' %}</p>
+<h3>{% t 'Who can see a student’s data' %}</h3><ul><li>{% t 'The student.' %}</li><li>{% t 'Parents or guardians the student has linked with their private link code. Students can switch parent sharing off in their profile.' %}</li><li>{% t 'Teachers of classes the student is enrolled in.' %}</li><li>{% t 'The institution owner, for students in their institution.' %}</li><li>{% t 'Platform administrators, with every view recorded in the audit log.' %}</li></ul>
+<h3>{% t 'Children' %}</h3><p>{% t 'Students under 13 must supply a parent or guardian email. The AI tutor stays disabled until that adult approves.' %}</p>
+<h3>{% t 'AI providers' %}</h3><p>{% t 'When an AI model is configured, the text of your question, relevant excerpts of your own materials and a summary of topic mastery are sent to that provider to produce an answer. No other personal data is sent. Usage is logged for each call.' %}</p>
+<h3>{% t 'Your rights' %}</h3><p>{% t 'You can delete uploaded documents and conversations at any time. To delete your account, contact support from the Help page.' %}</p>
+<p class="small muted">{% t 'This is a demo project policy summary, not legal advice. A production deployment needs a legal review for your jurisdiction (for example COPPA, GDPR).' %}</p></div></div>{% endblock %}

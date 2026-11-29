@@ -40,6 +40,7 @@ urlpatterns = [
     path("app/analytics/", v.analytics),
     path("app/attempt/<int:pk>/", v.attempt_page),
     path("app/assignments/", v.my_assignments),
+    path("app/assignments/join/", v.join_class),
     # teacher
     path("app/teacher/", v.teacher_home),
     path("app/teacher/class/<int:pk>/", v.teacher_class),

@@ -1,0 +1,30 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Study planner' %}{% endblock %}
+{% block content %}<h1>🗓️ {% t 'Study planner' %}</h1>
+<div class="grid" style="grid-template-columns:320px 1fr;gap:1rem" id="pg"><div class="card" style="align-self:start"><h2>{% t 'Generate a plan' %}</h2>
+<label for="dm">{% t 'Minutes per day' %}</label><input id="dm" type="number" min="15" max="360" value="45">
+<label for="dy">{% t 'Days' %}</label><input id="dy" type="number" min="1" max="30" value="7">
+<label for="ex">{% t 'Exam / deadline (optional)' %}</label><input id="ex" type="date" min="{{ today }}">
+<label>{% t 'Subject priorities (1 low - 5 high)' %}</label>{% for s in subjects %}<div class="row" style="margin:.3rem 0"><span class="grow">{{ s.icon }} {% if lang == 'ar' %}{{ s.name_ar }}{% else %}{{ s.name_en }}{% endif %}</span><input type="number" min="1" max="5" value="3" data-sid="{{ s.id }}" style="width:70px"></div>{% endfor %}
+<p style="margin-top:1rem"><button class="btn primary" id="gen">{% t 'Generate' %}</button></p><p class="small muted">{% t 'The planner puts due flashcards first, then your weakest topics weighted by priority, with a quiz every third day. Everything is editable.' %}</p></div>
+<div id="plan"><div class="card"><p class="muted">{% t 'Loading...' %}</p></div></div></div>
+<style>@media(max-width:900px){#pg{grid-template-columns:1fr!important}}</style>
+{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id);let plans=[];
+async function load(){plans=await api('plans/');render()}
+function render(){const el=$('plan');if(!plans.length){el.innerHTML='<div class="card"><p class="muted">'+T('No plan yet. Generate one on the left.')+'</p></div>';return}
+ const p=plans[0];const by={};p.tasks.forEach(t=>(by[t.due]=by[t.due]||[]).push(t));const done=p.tasks.filter(t=>t.done).length;
+ let h=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>${esc(p.title)}</h2><span class="small muted">${p.start} → ${p.end} · ${p.daily_minutes} ${T('min/day')}${p.exam_date?' · '+T('exam')+' '+p.exam_date:''}</span></div><div class="row"><button class="btn sm" id="adj">↻ ${T('Adjust from my latest results')}</button></div></div>
+ <div class="bar" style="margin:.8rem 0"><i style="width:${p.tasks.length?done/p.tasks.length*100:0}%"></i></div><span class="small muted">${done}/${p.tasks.length} ${T('tasks done')}</span></div>`;
+ Object.keys(by).sort().forEach(d=>{h+=`<div class="card" style="margin-top:.8rem"><h3>${new Date(d+'T00:00').toLocaleDateString(document.documentElement.lang==='ar'?'ar-EG':'en-US',{weekday:'long',month:'short',day:'numeric'})}</h3>`+by[d].map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} data-t="${t.id}" aria-label="${T('Done')}"><div style="flex:1"><div class="t">${esc(t.title)}</div>${t.reason?'<div class="small muted">'+esc(t.reason)+'</div>':''}</div><span class="pill">${t.minutes}m</span>${t.auto?'<span class="pill blue">auto</span>':''}<button class="btn sm ghost" data-ed="${t.id}" aria-label="edit">✎</button><button class="btn sm ghost danger" data-del="${t.id}" aria-label="delete">✕</button></div>`).join('')+'</div>'});
+ h+=`<div class="card" style="margin-top:1rem"><h3>${T('Add your own task')}</h3><div class="row"><input class="grow" id="nt" placeholder="${T('Task title')}"><input type="date" id="nd" value="${p.start}"><input type="number" id="nm" value="20" style="width:90px"><button class="btn" id="na">${T('Add')}</button></div></div>`;
+ el.innerHTML=h;
+ el.querySelectorAll('[data-t]').forEach(c=>c.onchange=async()=>{await api('tasks/'+c.dataset.t+'/',{method:'PATCH',body:{done:c.checked}});load()});
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api('tasks/'+b.dataset.del+'/',{method:'DELETE'});load()});
+ el.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{const t=p.tasks.find(x=>x.id==b.dataset.ed);const n=prompt(T('Edit task'),t.title);if(n){await api('tasks/'+t.id+'/',{method:'PATCH',body:{title:n}});load()}});
+ $('na').onclick=async()=>{if(!$('nt').value)return;await api('plans/'+p.id+'/tasks/',{body:{title:$('nt').value,due:$('nd').value,minutes:+$('nm').value}});load()};
+ $('adj').onclick=async()=>{await api('plans/'+p.id+'/adjust/',{body:{}});toast(T('Plan adjusted from your latest mastery'));load()}}
+$('gen').onclick=async()=>{const pr={};document.querySelectorAll('[data-sid]').forEach(i=>pr[i.dataset.sid]=+i.value);
+ try{await api('plans/',{body:{daily_minutes:+$('dm').value,days:+$('dy').value,exam_date:$('ex').value||null,priorities:pr}});toast(T('Plan created'));load()}catch(e){toast(e.message)}};
+load();
+</script>{% endblock %}

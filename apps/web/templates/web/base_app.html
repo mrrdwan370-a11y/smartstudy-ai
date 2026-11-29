@@ -1,0 +1,65 @@
+{% extends "web/base.html" %}{% load ui %}
+{% block body %}
+<div class="shell">
+<aside class="side" aria-label="{% t 'Main navigation' %}">
+ <a class="brand" href="/app/"><span class="logo">S</span> Smart Study AI</a>
+ {% with p=request.path u=request.user %}
+ {% if u.role == 'student' %}
+  <a class="nav {% if p == '/app/' %}on{% endif %}" href="/app/">🏠 {% t 'Dashboard' %}</a>
+  <a class="nav {% if '/tutor' in p %}on{% endif %}" href="/app/tutor/">🤖 {% t 'AI Tutor' %}</a>
+  <a class="nav {% if '/learn' in p or '/topic' in p %}on{% endif %}" href="/app/learn/">📚 {% t 'Learn' %}</a>
+  <a class="nav {% if '/diagnostic' in p %}on{% endif %}" href="/app/diagnostic/">🧭 {% t 'Diagnostic' %}</a>
+  <a class="nav {% if '/quiz' in p %}on{% endif %}" href="/app/quiz/">📝 {% t 'Quizzes & exams' %}</a>
+  <a class="nav {% if '/planner' in p %}on{% endif %}" href="/app/planner/">🗓️ {% t 'Study planner' %}</a>
+  <a class="nav {% if '/revision' in p %}on{% endif %}" href="/app/revision/">🔁 {% t 'Revision' %}</a>
+  <a class="nav {% if '/library' in p %}on{% endif %}" href="/app/library/">🗂️ {% t 'Library' %}</a>
+  <a class="nav {% if '/analytics' in p %}on{% endif %}" href="/app/analytics/">📈 {% t 'Analytics' %}</a>
+  <a class="nav {% if '/assignments' in p %}on{% endif %}" href="/app/assignments/">📮 {% t 'Assignments' %}</a>
+ {% elif u.role == 'teacher' %}
+  <a class="nav on" href="/app/teacher/">👩‍🏫 {% t 'My classes' %}</a>
+ {% elif u.role == 'parent' %}
+  <a class="nav on" href="/app/parent/">👨‍👩‍👧 {% t 'My children' %}</a>
+ {% elif u.role == 'institution' %}
+  <a class="nav on" href="/app/institution/">🏫 {% t 'Institution' %}</a>
+  <a class="nav" href="/app/teacher/">👩‍🏫 {% t 'My classes' %}</a>
+ {% endif %}
+ {% if u.is_platform_admin %}
+  <div class="sec">{% t 'Administration' %}</div>
+  <a class="nav {% if p == '/app/admin/' %}on{% endif %}" href="/app/admin/">📊 {% t 'Platform stats' %}</a>
+  <a class="nav {% if '/admin/users' in p %}on{% endif %}" href="/app/admin/users/">👥 {% t 'Users & roles' %}</a>
+  <a class="nav {% if '/admin/subscriptions' in p %}on{% endif %}" href="/app/admin/subscriptions/">💳 {% t 'Subscriptions' %}</a>
+  <a class="nav {% if '/admin/ai' in p %}on{% endif %}" href="/app/admin/ai/">🧠 {% t 'AI usage' %}</a>
+  <a class="nav {% if '/admin/moderation' in p %}on{% endif %}" href="/app/admin/moderation/">🛡️ {% t 'Moderation' %}</a>
+  <a class="nav {% if '/admin/support' in p %}on{% endif %}" href="/app/admin/support/">🎧 {% t 'Support' %}</a>
+  <a class="nav {% if '/admin/audit' in p %}on{% endif %}" href="/app/admin/audit/">🧾 {% t 'Audit log' %}</a>
+  <a class="nav {% if '/admin/system' in p %}on{% endif %}" href="/app/admin/system/">🖥️ {% t 'System' %}</a>
+ {% endif %}
+ <div class="sec">{% t 'Account' %}</div>
+ <a class="nav {% if '/profile' in p %}on{% endif %}" href="/app/profile/">⚙️ {% t 'Profile & privacy' %}</a>
+ <a class="nav {% if '/billing' in p %}on{% endif %}" href="/app/billing/">💎 {% t 'Plan & billing' %}</a>
+ <a class="nav {% if '/support' in p and 'admin' not in p %}on{% endif %}" href="/app/support/">💬 {% t 'Help' %}</a>
+ {% endwith %}
+</aside>
+<div class="main">
+ <header class="top">
+  <button class="btn sm ghost burger" data-burger aria-label="{% t 'Menu' %}">☰</button>
+  <div class="muted small">{% block crumb %}{% endblock %}</div>
+  <div class="row" style="gap:.5rem">
+   <span class="pill blue">{{ plan.name|tt:lang }}</span>
+   <a class="btn sm" href="/lang/{% if lang == 'ar' %}en{% else %}ar{% endif %}/?next={{ request.path }}">{% if lang == 'ar' %}English{% else %}العربية{% endif %}</a>
+   <a class="btn sm" href="/theme/{% if theme == 'dark' %}light{% else %}dark{% endif %}/?next={{ request.path }}" aria-label="{% t 'Toggle dark mode' %}">{% if theme == 'dark' %}☀️{% else %}🌙{% endif %}</a>
+   <a class="btn sm bell" href="/app/notifications/" aria-label="{% t 'Notifications' %}">🔔{% if unread %}<b>{{ unread }}</b>{% endif %}</a>
+   <form method="post" action="/logout/" style="margin:0">{% csrf_token %}<button class="btn sm" type="submit">{% t 'Log out' %}</button></form>
+   <span class="avatar" title="{{ request.user.full_name }}">{{ request.user.full_name|slice:":1"|upper }}</span>
+  </div>
+ </header>
+ <main class="content">
+  {% if not request.user.email_verified %}<div class="flash warning">{% t 'Your email is not verified yet.' %}
+   <form method="post" action="/resend-verification/" style="display:inline">{% csrf_token %}<button class="btn sm" type="submit">{% t 'Send verification email' %}</button></form></div>{% endif %}
+  {% if request.user.consent_status == 'pending' %}<div class="flash warning">{% t 'Parental consent is pending. The AI tutor is disabled until a parent or guardian approves.' %}</div>{% endif %}
+  {% if request.session.demo_link %}<div class="notice">{% t 'Demo notice: this deployment has no mail server, so here is the link that would have been emailed:' %} <a href="{{ request.session.demo_link.url }}">{{ request.session.demo_link.url }}</a></div>{% endif %}
+  {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+ </main>
+</div></div>
+{% endblock %}

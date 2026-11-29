@@ -1,0 +1,2 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Notifications' %}{% endblock %}
+{% block content %}<h1>🔔 {% t 'Notifications' %}</h1><div class="card">{% for n in items %}<div class="task"><div style="flex:1"><b>{{ n.title }}</b><div class="small muted">{{ n.body }}</div></div><span class="small muted">{{ n.created_at|date:"M d H:i" }}</span>{% if n.url %}<a class="btn sm" href="{{ n.url }}">{% t 'Open' %}</a>{% endif %}</div>{% empty %}<p class="muted">{% t 'You are all caught up.' %}</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'Library' %}{% endblock %}
+{% block content %}<h1>🗂️ {% t 'Smart learning library' %}</h1><p class="muted">{% t 'Upload PDFs or notes. They become searchable by the AI tutor, which cites them.' %}</p>
+<div class="grid" style="grid-template-columns:320px 1fr;gap:1rem" id="lg"><div><div class="card"><h2>{% t 'Add material' %}</h2>
+<div class="tabs"><span class="chip on" data-tab="file">{% t 'Upload file' %}</span><span class="chip" data-tab="note">{% t 'Write a note' %}</span></div>
+<div id="t-file"><label for="up">{% t 'PDF, TXT or MD' %} (≤ {{ max_mb }} MB)</label><input type="file" id="up" accept=".pdf,.txt,.md"></div>
+<div id="t-note" style="display:none"><label for="nt">{% t 'Title' %}</label><input id="nt"><label for="nb">{% t 'Text' %}</label><textarea id="nb" rows="6"></textarea></div>
+<label for="fo">{% t 'Folder' %}</label><select id="fo"><option value="">{% t 'No folder' %}</option></select>
+<label for="su">{% t 'Subject' %}</label><select id="su"><option value="">-</option>{% for s in subjects %}<option value="{{ s.id }}">{{ s.name_en }}</option>{% endfor %}</select>
+<p style="margin-top:1rem"><button class="btn primary" id="add">{% t 'Add to library' %}</button></p></div>
+<div class="card" style="margin-top:1rem"><h2>{% t 'Folders' %}</h2><div id="folders"></div><div class="row"><input class="grow" id="fn" placeholder="{% t 'New folder name' %}"><button class="btn sm" id="fadd">＋</button></div></div></div>
+<div class="card"><div class="row"><input class="grow" id="q" placeholder="{% t 'Search titles and contents...' %}" aria-label="{% t 'Search' %}"><button class="btn" id="sb">{% t 'Search' %}</button></div><div id="list" style="margin-top:1rem"></div></div></div>
+<style>@media(max-width:900px){#lg{grid-template-columns:1fr!important}}</style>{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id);let tab='file',folder='';
+document.querySelectorAll('[data-tab]').forEach(c=>c.onclick=()=>{tab=c.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===c));$('t-file').style.display=tab==='file'?'block':'none';$('t-note').style.display=tab==='note'?'block':'none'});
+async function loadFolders(){const f=await api('folders/');$('fo').innerHTML='<option value="">'+T('No folder')+'</option>'+f.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ $('folders').innerHTML=`<div class="task"><a href="#" data-f="">${T('All documents')}</a></div>`+f.map(x=>`<div class="task"><a href="#" data-f="${x.id}" style="flex:1">📁 ${esc(x.name)}</a><span class="pill">${x.count}</span></div>`).join('');
+ $('folders').querySelectorAll('[data-f]').forEach(a=>a.onclick=e=>{e.preventDefault();folder=a.dataset.f;load()})}
+async function load(){const q=$('q').value.trim();const l=await api('documents/?'+(q?'q='+encodeURIComponent(q)+'&':'')+(folder?'folder='+folder:''));
+ $('list').innerHTML=l.map(d=>`<div class="task"><span style="font-size:1.4rem">${d.kind==='pdf'?'📕':d.kind==='note'?'📝':'📄'}</span><div style="flex:1"><a href="/app/library/${d.id}/"><b>${esc(d.title)}</b></a><div class="small muted">${d.created} · ${d.chunks} ${T('parts')} ${d.status!=='ready'?'· <span class="pill bad">'+esc(d.error||d.status)+'</span>':''}</div></div><button class="btn sm ghost danger" data-d="${d.id}" aria-label="delete">✕</button></div>`).join('')||'<p class="muted">'+T('Nothing here yet.')+'</p>';
+ $('list').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm(T('Delete this document?'))){await api('documents/'+b.dataset.d+'/',{method:'DELETE'});load();loadFolders()}})}
+$('sb').onclick=load;$('q').onkeydown=e=>{if(e.key==='Enter')load()};
+$('fadd').onclick=async()=>{if($('fn').value.trim()){await api('folders/',{body:{name:$('fn').value}});$('fn').value='';loadFolders()}};
+$('add').onclick=async()=>{const fd=new FormData();if(tab==='file'){const f=$('up').files[0];if(!f)return toast(T('Choose a file'));fd.append('file',f)}else{if(!$('nb').value.trim())return toast(T('Write some text'));fd.append('text',$('nb').value);fd.append('title',$('nt').value||T('Note'))}
+ if($('fo').value)fd.append('folder',$('fo').value);if($('su').value)fd.append('subject',$('su').value);$('add').disabled=true;
+ try{const d=await api('documents/',{body:fd});toast(d.status==='ready'?T('Added and indexed'):(d.error||T('Processing')));$('up').value='';$('nb').value='';load();loadFolders()}catch(e){toast(e.message)}$('add').disabled=false};
+loadFolders();load();
+</script>{% endblock %}

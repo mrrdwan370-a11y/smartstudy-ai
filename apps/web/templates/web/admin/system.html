@@ -1,0 +1,4 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{% t 'System' %}{% endblock %}
+{% block content %}<h1>🖥️ {% t 'System monitoring' %}</h1><div class="card"><table>{% for n,v,ok in checks %}<tr><td><b>{{ n }}</b></td><td>{{ v }}</td><td><span class="pill {% if ok %}ok{% else %}warn{% endif %}">{% if ok %}OK{% else %}{% t 'limited' %}{% endif %}</span></td></tr>{% endfor %}</table></div>
+<div class="grid g2" style="margin-top:1rem"><div class="card"><h2>{% t 'Runtime' %}</h2><p>Python {{ py }} · Django {{ dj }}</p><p>{% t 'Disk' %}: {{ disk.0 }} / {{ disk.1 }} GB</p>{% for k,v in counts.items %}<div class="task"><span style="flex:1">{{ k }}</span><b>{{ v }}</b></div>{% endfor %}</div>
+<div class="card"><h2>{% t 'Backups' %}</h2><p class="small">{{ backup }}</p></div></div>{% endblock %}

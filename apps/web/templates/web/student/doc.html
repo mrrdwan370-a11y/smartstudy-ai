@@ -1,0 +1,18 @@
+{% extends "web/base_app.html" %}{% load ui %}{% block title %}{{ d.title }}{% endblock %}
+{% block crumb %}<a href="/app/library/">{% t 'Library' %}</a>{% endblock %}
+{% block content %}<h1>{{ d.title }}</h1><p class="muted small">{{ d.chunk_count }} {% t 'parts' %} · {{ d.created_at|date:"M d, Y" }}</p>
+<div class="grid" style="grid-template-columns:1.3fr 1fr;gap:1rem" id="dg"><div class="card"><h2>{% t 'Content' %} <span class="small muted">{% t 'Select text, then press Highlight' %}</span></h2><div class="row" style="margin-bottom:.6rem"><button class="btn sm" id="hl">🖍 {% t 'Highlight selection' %}</button></div><div class="doc-text" id="txt">{{ d.text|truncatechars:20000 }}</div>
+<h3 style="margin-top:1rem">{% t 'Highlights' %}</h3><div id="hls"></div></div>
+<div><div class="card"><h2>{% t 'Summary' %}<button class="btn sm" id="sum">✨ {% t 'Generate' %}</button></h2><div id="sumbox" style="white-space:pre-wrap">{{ d.summary|default:"" }}</div><div class="small muted" id="sumeng">{% if d.summary_engine %}{% if d.summary_engine == 'offline' %}⚠ {% t 'Extractive summary (offline, no AI model)' %}{% else %}🤖 {{ d.summary_engine }}{% endif %}{% endif %}</div></div>
+<div class="card" style="margin-top:1rem"><h2>{% t 'Flashcards' %}<button class="btn sm" id="fc">🃏 {% t 'Generate' %}</button></h2><p class="small muted">{% t 'Cards go to your Revision page with spaced repetition.' %}</p><div id="fcout"></div></div>
+<div class="card" style="margin-top:1rem"><h2>{% t 'Ask this document' %}</h2><div class="row"><input class="grow" id="q" placeholder="{% t 'Your question...' %}"><button class="btn primary" id="ask">{% t 'Ask' %}</button></div><div id="ans" style="margin-top:.8rem;white-space:pre-wrap"></div></div></div></div>
+<style>@media(max-width:900px){#dg{grid-template-columns:1fr!important}}</style>{% endblock %}
+{% block scripts %}<script>
+const $=id=>document.getElementById(id),ID={{ d.id }};
+async function hls(){const d=await api('documents/'+ID+'/');$('hls').innerHTML=d.highlights.map(h=>`<div class="task"><span class="hl" style="flex:1">${esc(h.text)}</span><button class="btn sm ghost danger" data-x="${h.id}">✕</button></div>`).join('')||'<p class="muted small">-</p>';$('hls').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await api('documents/'+ID+'/highlights/',{method:'DELETE',body:{id:+b.dataset.x}});hls()})}
+$('hl').onclick=async()=>{const s=String(window.getSelection()).trim();if(!s)return toast(T('Select some text first'));await api('documents/'+ID+'/highlights/',{body:{text:s}});hls()};
+$('sum').onclick=async()=>{$('sum').disabled=true;try{const d=await api('documents/'+ID+'/summarize/',{body:{}});$('sumbox').textContent=d.summary;$('sumeng').textContent=d.summary_engine==='offline'?'⚠ '+T('Extractive summary (offline, no AI model)'):'🤖 '+d.summary_engine}catch(e){toast(e.message)}$('sum').disabled=false};
+$('fc').onclick=async()=>{$('fc').disabled=true;try{const r=await api('documents/'+ID+'/flashcards/',{body:{}});$('fcout').innerHTML='<p>'+r.created+' '+T('cards created')+' ('+(r.engine==='offline'?T('offline rule-based'):esc(r.engine))+')</p>'+r.cards.map(c=>'<div class="task"><span><b>'+esc(c.front)+'</b><br>'+esc(c.back)+'</span></div>').join('')}catch(e){toast(e.message)}$('fc').disabled=false};
+$('ask').onclick=async()=>{const q=$('q').value.trim();if(!q)return;$('ans').textContent='...';try{const r=await api('documents/'+ID+'/ask/',{body:{question:q}});$('ans').innerHTML=esc(r.answer)+'<div class="small muted" style="margin-top:.4rem">'+(r.engine==='offline'?'⚠ '+T('Offline engine'):'🤖 '+esc(r.engine))+(r.sources.length?' · '+r.sources.map(s=>esc(s.label)).join(', '):'')+'</div>'}catch(e){$('ans').textContent=e.message}};
+hls();
+</script>{% endblock %}
