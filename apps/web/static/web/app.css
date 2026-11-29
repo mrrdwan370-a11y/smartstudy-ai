@@ -76,3 +76,6 @@ footer.pub{padding:2rem 5%;border-top:1px solid var(--border);color:var(--muted)
 .hl{background:rgba(247,144,9,.3);border-radius:4px;padding:0 2px}
 .doc-text{white-space:pre-wrap;line-height:1.8;max-height:520px;overflow:auto;padding:1rem;background:var(--surface2);border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.msg .md{white-space:normal}.md p{margin:.3rem 0}.md h4{margin:.7rem 0 .3rem;font-size:1.02rem}.md ul,.md ol{margin:.3rem 0;padding-inline-start:1.3rem}.md blockquote{margin:.5rem 0;padding:.3rem .8rem;border-inline-start:3px solid var(--blue);background:var(--surface);border-radius:6px}
+.md hr{border:0;border-top:1px solid var(--border);margin:.6rem 0}.md code,.md .mth{font-family:ui-monospace,Menlo,Consolas,monospace;font-style:normal;background:var(--surface);padding:0 .3rem;border-radius:4px}
+.md table.mdt{border-collapse:collapse;margin:.5rem 0;font-size:.9rem}.md .mdt th,.md .mdt td{border:1px solid var(--border);padding:.3rem .6rem;text-align:start;vertical-align:top}.md .mdt th{background:var(--surface)}

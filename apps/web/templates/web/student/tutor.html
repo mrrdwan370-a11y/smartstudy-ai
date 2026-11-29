@@ -18,7 +18,7 @@ function setMode(m){mode=m;document.querySelectorAll('#modes .chip').forEach(c=>
 document.querySelectorAll('#modes .chip').forEach(c=>c.onclick=async()=>{setMode(c.dataset.m);if(cur)await api('tutor/conversations/'+cur+'/',{method:'PATCH',body:{mode:mode}})});
 $('lg').onchange=async()=>{if(cur)await api('tutor/conversations/'+cur+'/',{method:'PATCH',body:{language:$('lg').value}})};
 function add(role,content,sources,engine){$('empty')&&$('empty').remove();const d=document.createElement('div');d.className='msg '+role;
- let h=esc(content);if(role==='assistant'){h=h.replace(/\[(\d)\]/g,'<b>[$1]</b>');}
+ let h=esc(content);if(role==='assistant'){h='<div class="md">'+md(content).replace(/\[(\d)\]/g,'<b>[$1]</b>')+'</div>';}
  d.innerHTML=h;if(sources&&sources.length){d.innerHTML+='<div>'+sources.map(s=>'<span class="src">['+s.n+'] '+esc(s.label)+'</span>').join('')+'</div>'}
  if(engine){d.innerHTML+='<div class="meta">'+(engine==='offline'?'⚠ '+T('Offline engine (no AI model)'):'🤖 '+esc(engine))+'</div>'}
  $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d}
