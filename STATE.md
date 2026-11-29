@@ -6,3 +6,6 @@ Workspace: ~/smartstudy (venv ~/venv). Parent: main agent. Target: PythonAnywher
 ## Decisions
 - Django server-rendered + vanilla JS + DRF API (no Next.js in deployed demo; documented honestly).
 - BM25 RAG (no embeddings). Offline fallback labelled. No simulated payments.
+## Progress (run 1)
+- Done: models, engine, ai services, API views/urls, web views.py + urls.py, CSS/JS (app.css, app.js), seed_demo (works, writes pw JSON via --out).
+- TODO NEXT: templates in apps/web/templates/web/ (base, base_app, landing, auth/*, student/*, teacher/*, parent/*, admin/*, institution, report, attempt, profile, billing, support, notifications, privacy, consent), AR dict (apps/web/ar.py, extract t-tags with a script), tests, docker files, docs, push to GitHub (PAT via browser on config-h like OmniReply agent), deploy PA.
