@@ -9,3 +9,6 @@ Workspace: ~/smartstudy (venv ~/venv). Parent: main agent. Target: PythonAnywher
 ## Progress (run 1)
 - Done: models, engine, ai services, API views/urls, web views.py + urls.py, CSS/JS (app.css, app.js), seed_demo (works, writes pw JSON via --out).
 - TODO NEXT: templates in apps/web/templates/web/ (base, base_app, landing, auth/*, student/*, teacher/*, parent/*, admin/*, institution, report, attempt, profile, billing, support, notifications, privacy, consent), AR dict (apps/web/ar.py, extract t-tags with a script), tests, docker files, docs, push to GitHub (PAT via browser on config-h like OmniReply agent), deploy PA.
+
+## Run 2
+- Tests green (62). AR dict done. Docker/docs/README done. NEXT: commit, GitHub repo+push (config-h browser), PA deploy, LLM verify, screenshots, zip, vault logins, final report.

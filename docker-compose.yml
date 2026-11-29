@@ -1,0 +1,29 @@
+# Full stack: Postgres + Redis + web + Celery worker + Celery beat.
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://smart:smart@db:5432/smart
+    REDIS_URL: redis://redis:6379/0
+    DEPLOYMENT_MODE: full-stack
+  depends_on: [db, redis]
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: smart, POSTGRES_PASSWORD: smart, POSTGRES_DB: smart}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py seed_demo --out /tmp/demo_logins.json && gunicorn config.wsgi:application -b 0.0.0.0:8000 --workers 3"
+    ports: ["8000:8000"]
+    volumes: [media:/app/media]
+  worker:
+    <<: *app
+    command: celery -A config worker -l info
+    volumes: [media:/app/media]
+  beat:
+    <<: *app
+    command: celery -A config beat -l info
+volumes: {pgdata: {}, media: {}}
