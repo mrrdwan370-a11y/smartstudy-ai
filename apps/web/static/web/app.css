@@ -119,3 +119,4 @@ html,body{overflow-x:hidden}img,svg,video{max-width:100%;height:auto}
 
 /* mobile text wrap */
 @media (max-width:760px){.card,.card p,.card .muted,.card small,.main p,.main li{overflow-wrap:anywhere;word-break:break-word}}
+@media (max-width:760px){.row{flex-wrap:wrap}.row>div{min-width:0;max-width:100%}.small,.muted{overflow-wrap:anywhere}}
