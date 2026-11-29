@@ -51,6 +51,7 @@ def tr(obj, field, lang):
 
 
 @api_view(["GET"])
+@permission_classes([AllowAny])
 def api_index(request):
     return Response({"name": "Smart Study AI API", "version": "v1", "auth": "session cookie + CSRF token (X-CSRFToken)",
                      "endpoints": [{"path": "/api/v1/" + str(p.pattern), "view": p.callback.__name__, "doc": (p.callback.__doc__ or "").strip()}

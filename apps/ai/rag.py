@@ -51,7 +51,7 @@ def ingest(doc, text):
     doc.save()
 
 
-def _bm25(items, query, k):
+def _bm25(items, query, k, min_score=MIN_SCORE):
     q = list(set(tokens(query)))
     if not q or not items:
         return []
@@ -68,7 +68,7 @@ def _bm25(items, query, k):
             if f:
                 matched += 1
                 score += math.log(1 + (N + 1.0) / (df[t] + 0.5)) * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * dl / avg))
-        if score >= MIN_SCORE and matched >= (1 if len(q) <= 2 else 2):
+        if score >= min_score and matched >= (1 if len(q) <= 2 else 2):
             res.append((score, ref, text))
     res.sort(key=lambda x: -x[0])
     return res[:k]
@@ -86,6 +86,6 @@ def retrieve(user, query, lang="en", k=4, document_id=None):
         for l in Lesson.objects.select_related("topic")[:500]:
             items.append((("lesson", l.id, l.title(lang), 0), l.body(lang)))
     out = []
-    for score, ref, text in _bm25(items, query, k):
+    for score, ref, text in _bm25(items, query, k, 0.01 if document_id else MIN_SCORE):
         out.append({"kind": ref[0], "id": ref[1], "label": ref[2] + (f" (part {ref[3]+1})" if ref[0] == "doc" else ""), "text": text[:900], "score": round(score, 2)})
     return out
