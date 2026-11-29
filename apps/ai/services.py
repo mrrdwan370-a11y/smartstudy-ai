@@ -119,6 +119,7 @@ def generate_questions(user, topic, n=5, kinds=("mcq",), difficulty=None, lang="
     notes = []
     engine = OFFLINE
     got = []
+    fresh = 0
     ctx = material or "\n".join(l.body_en[:800] for l in topic.lessons.all()[:2])
     kind_txt = ", ".join(kinds)
     prompt = (f"Write {n} exam-quality questions for the topic \"{topic.name_en}\" (subject {topic.subject.name_en}). Allowed question types: {kind_txt}. "
@@ -150,6 +151,7 @@ def generate_questions(user, topic, n=5, kinds=("mcq",), difficulty=None, lang="
                 q.text_en, q.explanation_en = v["text"], v["explanation"]
             q.save()
             got.append(q)
+            fresh += 1
         if len(got) < len(raw):
             notes.append(f"{len(raw)-len(got)} AI question(s) were rejected by validation")
     except (LLMError, ValueError, KeyError) as e:
@@ -162,7 +164,7 @@ def generate_questions(user, topic, n=5, kinds=("mcq",), difficulty=None, lang="
         if bank and got:
             notes.append("topped up from the curated question bank")
         got += bank[: n - len(got)]
-        if not any(q.source == "ai" for q in got):
+        if not fresh and got:
             engine = "question-bank"
     return got[:n], engine, notes
 
