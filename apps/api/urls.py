@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views as v
+
+urlpatterns = [
+    path("me/", v.me),
+    path("dashboard/", v.dashboard),
+    path("subjects/", v.subjects),
+    path("mastery/", v.mastery),
+    path("recommendations/", v.recommendations),
+    path("tutor/conversations/", v.conversations),
+    path("tutor/conversations/<int:pk>/", v.conversation_detail),
+    path("tutor/conversations/<int:pk>/messages/", v.send_message),
+    path("assessments/start/", v.start_assessment),
+    path("attempts/<int:pk>/submit/", v.submit_attempt),
+    path("attempts/<int:pk>/", v.attempt_detail),
+    path("plans/", v.plans),
+    path("plans/<int:pk>/adjust/", v.plan_adjust),
+    path("plans/<int:pk>/tasks/", v.task_create),
+    path("tasks/<int:pk>/", v.task_detail),
+    path("flashcards/", v.flashcards),
+    path("flashcards/<int:pk>/review/", v.flashcard_review),
+    path("documents/", v.documents),
+    path("documents/<int:pk>/", v.document_detail),
+    path("documents/<int:pk>/summarize/", v.document_summarize),
+    path("documents/<int:pk>/flashcards/", v.document_flashcards),
+    path("documents/<int:pk>/ask/", v.document_ask),
+    path("documents/<int:pk>/highlights/", v.document_highlights),
+    path("folders/", v.folders),
+    path("notifications/", v.notifications),
+    path("usage/", v.usage),
+    path("billing/checkout/", v.checkout),
+    path("billing/webhook/", v.stripe_webhook),
+    path("docs/", v.api_index),
+]
