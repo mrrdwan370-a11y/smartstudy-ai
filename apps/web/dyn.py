@@ -10,6 +10,9 @@ MONTHS = {"Jan": "يناير", "Feb": "فبراير", "Mar": "مارس", "Apr": 
           "Sep": "سبتمبر", "Oct": "أكتوبر", "Nov": "نوفمبر", "Dec": "ديسمبر"}
 # (regex, Arabic template). {topic} placeholders are matched as (.+) and mapped through the topic catalog.
 PATTERNS = [
+    (r"Exam prep: next (?P<n>\d+) days", "التحضير للامتحان: {n} أيام قادمة"),
+    (r"Plan for (?P<d>.+)", "خطة {d}"),
+    (r"Study plan: next (?P<n>\d+) days", "خطة الدراسة: {n} أيام قادمة"),
     (r"Take the diagnostic assessment", "ابدأ التقييم التشخيصي"),
     (r"We need evidence across several topics before building your plan\.", "نحتاج إلى نتائج في عدة موضوعات قبل بناء خطتك."),
     (r"Practice: (?P<t>.+)", "تدرّب: {t}"),
@@ -48,6 +51,8 @@ def _one(s, topics):
             g = {k: (v or "") for k, v in m.groupdict().items()}
             if "t" in g:
                 g["t"] = topics.get(g["t"], g["t"])
+            if "d" in g:
+                g["d"] = ddate_str(g["d"])
             for k in ("n", "m", "r"):
                 if k in g:
                     g[k] = g[k].translate(DIGITS)
@@ -76,5 +81,11 @@ def ddate(dt, fmt, lang):
     if lang != "ar":
         return s
     for k, v in {**DAYS, **MONTHS}.items():
+        s = re.sub(r"\b" + k + r"\b", v, s)
+    return s.translate(DIGITS)
+
+
+def ddate_str(s):
+    for k, v in MONTHS.items():
         s = re.sub(r"\b" + k + r"\b", v, s)
     return s.translate(DIGITS)

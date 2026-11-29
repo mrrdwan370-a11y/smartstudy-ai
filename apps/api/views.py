@@ -299,7 +299,7 @@ def attempt_detail(request, pk):
 
 # ---- Planner -------------------------------------------------------------------
 def plan_json(p, lang="en"):
-    return {"id": p.id, "title": p.title, "start": p.start_date.isoformat(), "end": p.end_date.isoformat(), "daily_minutes": p.daily_minutes, "active": p.active,
+    return {"id": p.id, "title": dyn(p.title, lang), "start": p.start_date.isoformat(), "end": p.end_date.isoformat(), "daily_minutes": p.daily_minutes, "active": p.active,
             "exam_date": p.exam_date.isoformat() if p.exam_date else None,
             "tasks": [{"id": t.id, "title": dyn(t.title, lang) if t.auto else t.title, "kind": t.kind, "due": t.due_date.isoformat(), "minutes": t.minutes, "done": t.done, "auto": t.auto, "reason": dyn(t.reason, lang)}
                       for t in p.tasks.all()]}
