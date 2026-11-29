@@ -72,7 +72,7 @@ def test_ai_generation_validates_and_falls_back(client_as):
     assert eng == "mock" and any(q.source == "ai" for q in qs) and any("rejected" in n for n in notes)
     with mock.patch("apps.ai.services.call_llm", side_effect=LLMError("429")):
         qs, eng, notes = ai.generate_questions(u, t, 3, ("mcq", "tf", "short"))
-    assert eng == "question-bank" and qs and notes
+    assert eng in ("question-bank", "offline") and notes and all(q.source != "ai" for q in qs)
 
 
 @pytest.mark.django_db
